@@ -1,0 +1,108 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+:root.dark {
+  color-scheme: dark;
+}
+
+body {
+  background-color: #f8f7f2;
+  color: #101914;
+  min-height: 100vh;
+}
+.dark body {
+  background-color: #101914;
+  color: #e8f0ea;
+}
+
+/* Жоғарғы жағында өте нәзік жасыл–мөлдір радиалды градиент фон */
+.app-bg {
+  background-image: radial-gradient(
+    1200px 500px at 50% -200px,
+    rgba(30, 122, 70, 0.1),
+    transparent 70%
+  );
+}
+.dark .app-bg {
+  background-image: radial-gradient(
+    1200px 500px at 50% -200px,
+    rgba(35, 147, 84, 0.14),
+    transparent 70%
+  );
+}
+
+/* Скроллбар */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(30, 122, 70, 0.25);
+  border-radius: 999px;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(35, 147, 84, 0.3);
+}
+
+@layer utilities {
+  .card {
+    @apply rounded-2xl border bg-white shadow-sm transition-shadow;
+    border-color: rgba(0, 0, 0, 0.06);
+  }
+  .dark .card {
+    background-color: #18241d;
+    border-color: #24352b;
+  }
+  .card-hover:hover {
+    @apply shadow-md;
+  }
+}
+
+/* Drag кезінде */
+.dragging {
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+  transform: rotate(2deg);
+}
+
+@layer components {
+  .input {
+    @apply w-full rounded-xl border border-black/10 bg-white px-3 py-2.5 text-sm outline-none transition-colors placeholder:text-neutral-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/20;
+  }
+  .dark .input {
+    @apply border-white/10 bg-[#101914] text-neutral-100 placeholder:text-neutral-500;
+  }
+  .btn {
+    @apply inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors disabled:opacity-60;
+  }
+  .btn-primary {
+    @apply btn bg-brand-700 text-white hover:bg-brand-800;
+  }
+  .btn-outline {
+    @apply btn border border-black/10 text-neutral-700 hover:bg-black/5;
+  }
+  .dark .btn-outline {
+    @apply border-white/10 text-neutral-200 hover:bg-white/5;
+  }
+  .btn-danger {
+    @apply btn border border-danger/40 text-danger hover:bg-danger/10;
+  }
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium;
+  }
+  .label {
+    @apply mb-1 block text-sm font-medium;
+  }
+  .menu-item {
+    @apply flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-black/5 dark:hover:bg-white/5;
+  }
+  .tab {
+    @apply rounded-xl px-4 py-2 text-sm font-medium text-neutral-500 transition-colors hover:bg-black/5 dark:text-neutral-400 dark:hover:bg-white/5;
+  }
+  .tab-active {
+    @apply bg-brand-700 text-white hover:bg-brand-700;
+  }
+}

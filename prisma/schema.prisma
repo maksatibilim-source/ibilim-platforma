@@ -1,0 +1,91 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model School {
+  id             String   @id @default(cuid())
+  name           String
+  logo           String? // base64 data URL, ≤150 КБ
+  sheetUrl       String?
+  sheetRange     String? // мыс. "D2:P53"
+  sheetYearStart String? // 1-апаның дүйсенбісі, "YYYY-MM-DD"
+  tgBotToken     String? // Telegram бот токені
+  createdAt      DateTime @default(now())
+  users          User[]
+  tasks          Task[]
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String
+  username      String    @unique
+  passwordHash  String
+  role          String // admin | director | vice_principal | teacher | staff
+  position      String    @default("")
+  tgChatId      String? // Telegram chat_id
+  tgLinkCode    String? // байланыстыру коды (қосылған соң null)
+  school        School?   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  schoolId      String?
+  sessions      Session[]
+  assignedTasks Task[]    @relation("AssignedTasks")
+  comments      Comment[]
+  createdAt     DateTime  @default(now())
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([expiresAt])
+}
+
+model LoginAttempt {
+  id        String   @id @default(cuid())
+  username  String
+  ip        String   @default("")
+  createdAt DateTime @default(now())
+
+  @@index([username, createdAt])
+}
+
+model Task {
+  id           String    @id @default(cuid())
+  school       School    @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+  schoolId     String
+  title        String
+  type         String    @default("minor") // major | minor
+  status       String    @default("pending") // pending | in_progress | done
+  weekKey      String // апаның дүйсенбісі "YYYY-MM-DD"
+  columnId     String    @default("unassigned")
+  orderIndex   Int       @default(0)
+  deadline     String? // "HH:mm"
+  recurrence   String    @default("none") // none | weekly
+  assignedTo   User?     @relation("AssignedTasks", fields: [assignedToId], references: [id], onDelete: SetNull)
+  assignedToId String?
+  originWeek   String? // алғаш жоспарланған weekKey
+  comments     Comment[]
+  createdAt    DateTime  @default(now())
+
+  @@index([schoolId, weekKey])
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  taskId    String
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  authorId  String
+  text      String
+  createdAt DateTime @default(now())
+
+  @@index([taskId])
+}
